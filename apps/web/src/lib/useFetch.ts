@@ -4,6 +4,7 @@ export function useFetch<T>(fetcher: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
 
@@ -12,6 +13,7 @@ export function useFetch<T>(fetcher: () => Promise<T>) {
     setError("");
     try {
       setData(await fetcherRef.current());
+      setUpdatedAt(new Date());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memuat data.");
     } finally {
@@ -23,5 +25,5 @@ export function useFetch<T>(fetcher: () => Promise<T>) {
     void reload();
   }, [reload]);
 
-  return { data, loading, error, reload };
+  return { data, loading, error, reload, updatedAt };
 }

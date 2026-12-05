@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { CircleCheck, TriangleAlert } from "lucide-react";
-import MahasiswaSidebar from "../../components/MahasiswaSidebar";
-import MahasiswaHeader, {
-  type Breadcrumb,
-  type NotifItem,
-} from "../../components/MahasiswaHeader";
+import { PackagePlus } from "lucide-react";
+import PageHeading, { type Breadcrumb } from "../../components/PageHeading";
+import TopNav, { type NotificationItem } from "../../components/TopNav";
+import { MAHASISWA_NAV } from "../../lib/navigation";
 import {
   ROLE_LABELS,
   clearAuth,
@@ -32,29 +30,24 @@ const PAGES: Record<string, { title: string; breadcrumbs: Breadcrumb[] }> = {
   },
 };
 
-const NOTIFICATIONS: NotifItem[] = [
+const NOTIFICATIONS: NotificationItem[] = [
   {
     id: 1,
     title: "Poin masuk setelah verifikasi",
     description: "Setoran yang disetujui petugas akan menambah poin kamu.",
-    time: "Info",
     unread: true,
-    icon: CircleCheck,
   },
   {
     id: 2,
     title: "Pilah sampah sebelum disetor",
     description: "Pisahkan organik, anorganik, dan B3 agar setoran cepat diverifikasi.",
-    time: "Tips",
     unread: false,
-    icon: TriangleAlert,
   },
 ];
 
 const MahasiswaLayout = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const stored = getUser();
 
@@ -72,11 +65,6 @@ const MahasiswaLayout = () => {
     });
   }, [navigate]);
 
-  // Tutup menu mobile saat pindah halaman
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
   // Penjaga akses: harus login dan berperan mahasiswa
   if (!isAuthenticated() || !stored) {
     return <Navigate to="/login" replace />;
@@ -93,33 +81,23 @@ const MahasiswaLayout = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-stone-50 text-stone-900">
-      <MahasiswaSidebar
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        activePath={pathname}
-        onNavigate={(href) => navigate(href)}
-        onLogout={handleLogout}
+    <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
+      <TopNav
+        entries={MAHASISWA_NAV}
+        subtitle="Portal mahasiswa"
+        homeHref="/mahasiswa/dashboard"
+        pathname={pathname}
         user={user}
+        maxWidth="6xl"
+        action={{ label: "Setor sampah", href: "/mahasiswa/setor", icon: PackagePlus }}
+        notifications={NOTIFICATIONS}
+        onLogout={handleLogout}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <MahasiswaHeader
-          title={page.title}
-          breadcrumbs={page.breadcrumbs}
-          user={user}
-          notifications={NOTIFICATIONS}
-          onMenu={() => setMenuOpen(true)}
-          onSetor={() => navigate("/mahasiswa/setor")}
-          onLogout={handleLogout}
-        />
-
-        <main className="flex-1 p-4 lg:p-6">
-          <div className="mx-auto w-full max-w-5xl">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 lg:px-6">
+        <PageHeading title={page.title} breadcrumbs={page.breadcrumbs} />
+        <Outlet />
+      </main>
     </div>
   );
 };

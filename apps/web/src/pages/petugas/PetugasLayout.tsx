@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import PetugasSidebar from "../../components/PetugasSidebar";
-import PetugasHeader, { type Breadcrumb } from "../../components/PetugasHeader";
+import PageHeading, { type Breadcrumb } from "../../components/PageHeading";
+import TopNav, { type NotificationItem } from "../../components/TopNav";
+import { PETUGAS_NAV } from "../../lib/navigation";
 import {
   ROLE_LABELS,
   clearAuth,
@@ -32,7 +33,6 @@ const PAGES: Record<string, { title: string; breadcrumbs: Breadcrumb[] }> = {
 const PetugasLayout = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const stored = getUser();
   const isPetugas = isAuthenticated() && stored?.role === "petugas";
@@ -54,11 +54,6 @@ const PetugasLayout = () => {
     });
   }, [navigate]);
 
-  // Tutup menu mobile saat pindah halaman
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
   // Penjaga akses: harus login dan berperan petugas
   if (!isAuthenticated() || !stored) {
     return <Navigate to="/login" replace />;
@@ -74,35 +69,37 @@ const PetugasLayout = () => {
     breadcrumbs: [{ label: "Petugas" }],
   };
 
+  const notifications: NotificationItem[] =
+    menunggu > 0
+      ? [
+          {
+            id: 1,
+            title: `${menunggu} setoran menunggu verifikasi`,
+            description: "Buka antrean untuk menyetujui atau menolak.",
+            unread: true,
+            to: "/petugas/verifikasi",
+          },
+        ]
+      : [];
+
   return (
-    <div className="flex min-h-screen bg-stone-50 text-stone-900">
-      <PetugasSidebar
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        activePath={pathname}
-        onNavigate={(href) => navigate(href)}
-        onLogout={handleLogout}
+    <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
+      <TopNav
+        entries={PETUGAS_NAV}
+        subtitle="Portal petugas"
+        homeHref="/petugas/dashboard"
+        pathname={pathname}
         user={user}
-        menunggu={menunggu}
+        badges={{ menunggu }}
+        maxWidth="6xl"
+        notifications={notifications}
+        onLogout={handleLogout}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <PetugasHeader
-          title={page.title}
-          breadcrumbs={page.breadcrumbs}
-          user={user}
-          menunggu={menunggu}
-          onMenu={() => setMenuOpen(true)}
-          onBell={() => navigate("/petugas/verifikasi")}
-          onLogout={handleLogout}
-        />
-
-        <main className="flex-1 p-4 lg:p-6">
-          <div className="mx-auto w-full max-w-6xl">
-            <Outlet context={{ refresh: () => void reload() }} />
-          </div>
-        </main>
-      </div>
+      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 lg:px-6">
+        <PageHeading title={page.title} breadcrumbs={page.breadcrumbs} />
+        <Outlet context={{ refresh: () => void reload() }} />
+      </main>
     </div>
   );
 };

@@ -1,16 +1,23 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
-  CircleAlert,
+  Award,
   CircleCheck,
-  Eye,
-  EyeOff,
-  Loader2,
-  Recycle,
+  Lock,
+  Mail,
+  Phone,
   ShieldCheck,
-  UserCheck,
+  User,
   UserPlus,
 } from "lucide-react";
+import AuthLayout, { type AuthPoint } from "../../components/auth/AuthLayout";
+import {
+  Checkbox,
+  FormAlert,
+  PasswordField,
+  SubmitButton,
+  TextField,
+} from "../../components/auth/fields";
 import { post } from "../../lib/api";
 
 /* -------------------------------- Pendaftaran ------------------------------- */
@@ -36,8 +43,8 @@ const STRENGTH_LEVELS = [
   { label: "Terlalu pendek", bar: "bg-red-500", text: "text-red-700" },
   { label: "Lemah", bar: "bg-red-500", text: "text-red-700" },
   { label: "Cukup", bar: "bg-amber-500", text: "text-amber-700" },
-  { label: "Baik", bar: "bg-lime-500", text: "text-lime-700" },
-  { label: "Kuat", bar: "bg-emerald-600", text: "text-emerald-700" },
+  { label: "Baik", bar: "bg-green-500", text: "text-green-700" },
+  { label: "Kuat", bar: "bg-green-600", text: "text-green-700" },
 ];
 
 /** Skor 0-4: panjang minimal 8, huruf besar dan kecil, angka, simbol. */
@@ -50,41 +57,10 @@ function getStrength(password: string): number {
   return score;
 }
 
-const inputClass = (hasError?: string) =>
-  `h-11 w-full rounded-lg border bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 ${
-    hasError
-      ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
-      : "border-stone-300 focus:border-emerald-700 focus:ring-emerald-700/20"
-  }`;
-
-interface FieldProps {
-  id: string;
-  label: string;
-  error?: string;
-  hint?: string;
-  children: ReactNode;
-}
-
-const Field = ({ id, label, error, hint, children }: FieldProps) => (
-  <div>
-    <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-stone-800">
-      {label}
-    </label>
-    {children}
-    {error ? (
-      <p id={`${id}-error`} className="mt-1.5 text-xs text-red-700">
-        {error}
-      </p>
-    ) : (
-      hint && <p className="mt-1.5 text-xs text-stone-500">{hint}</p>
-    )}
-  </div>
-);
-
-const BENEFITS = [
-  { icon: UserPlus, text: "Daftar dengan data diri dan kontak aktif" },
-  { icon: ShieldCheck, text: "Data setoran tersimpan dan terverifikasi petugas" },
-  { icon: UserCheck, text: "Kumpulkan poin dari setiap setoran" },
+const POINTS: AuthPoint[] = [
+  { icon: UserPlus, title: "Daftar dalam hitungan menit", text: "Cukup data diri dan kontak aktif." },
+  { icon: ShieldCheck, title: "Setoran terverifikasi", text: "Setiap setoran diperiksa petugas." },
+  { icon: Award, title: "Kumpulkan poin", text: "Poin bertambah dari setiap setoran." },
 ];
 
 /* -------------------------------- Component ------------------------------- */
@@ -96,8 +72,6 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [terms, setTerms] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -155,240 +129,164 @@ const Register = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-white">
-      {/* Panel kiri (desktop) */}
-      <aside className="hidden w-[44%] max-w-xl flex-col justify-between bg-emerald-950 p-10 text-emerald-100/80 lg:flex">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-lime-300 text-emerald-950">
-            <Recycle className="h-5 w-5" />
-          </div>
-          <p className="text-base font-semibold text-white">Pendataan Sampah</p>
+    <AuthLayout
+      heading="Bergabung untuk membantu mendata dan mengelola sampah."
+      description="Buat akun untuk menyetor sampah, memantau riwayat, dan mengumpulkan poin."
+      points={POINTS}
+    >
+      {success ? (
+        <div role="status" className="py-4 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700">
+            <CircleCheck className="h-7 w-7" aria-hidden="true" />
+          </span>
+          <h1 className="mt-5 text-2xl font-semibold tracking-tight text-stone-900">
+            Akun berhasil dibuat
+          </h1>
+          <p className="mt-2 leading-relaxed text-stone-600">
+            Akun untuk <span className="font-medium text-stone-900">{email}</span> sudah aktif.
+            Silakan masuk dengan email dan kata sandi Anda.
+          </p>
+          <Link
+            to="/login"
+            className="mt-6 flex h-12 w-full items-center justify-center rounded-xl bg-emerald-900 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-700/30"
+          >
+            Lanjut ke halaman masuk
+          </Link>
         </div>
-
-        <div>
-          <h2 className="text-3xl font-semibold leading-snug text-white">
-            Bergabung untuk membantu mendata dan mengelola sampah.
-          </h2>
-          <ul className="mt-8 space-y-4">
-            {BENEFITS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-900 text-lime-300">
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span className="text-sm">{text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="text-xs text-emerald-200/50">
-          © {new Date().getFullYear()} Pendataan Sampah
-        </p>
-      </aside>
-
-      {/* Form */}
-      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
-        <div className="w-full max-w-sm">
-          {/* Brand (mobile) */}
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-950 text-lime-300">
-              <Recycle className="h-5 w-5" />
-            </div>
-            <p className="text-base font-semibold text-stone-900">Pendataan Sampah</p>
+      ) : (
+        <>
+          <div className="mb-5">
+            <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Buat akun baru</h1>
+            <p className="mt-1 text-sm text-stone-600">
+              Isi data berikut. Akun langsung aktif setelah pendaftaran.
+            </p>
           </div>
 
-          {success ? (
-            <div role="status">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
-                <CircleCheck className="h-6 w-6" />
-              </div>
-              <h1 className="mt-5 text-2xl font-semibold text-stone-900">Akun berhasil dibuat</h1>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600">
-                Akun untuk <span className="font-medium text-stone-900">{email}</span> sudah
-                aktif. Silakan masuk dengan email dan kata sandi Anda.
-              </p>
-              <Link
-                to="/login"
-                className="mt-6 flex h-11 w-full items-center justify-center rounded-lg bg-emerald-900 text-sm font-medium text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
-              >
-                Kembali ke halaman masuk
-              </Link>
-            </div>
-          ) : (
-            <>
-              <h1 className="text-2xl font-semibold text-stone-900">Buat akun baru</h1>
-              <p className="mt-1.5 text-sm text-stone-600">
-                Isi data berikut. Akun langsung aktif setelah pendaftaran.
-              </p>
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {error && <FormAlert>{error}</FormAlert>}
 
-              {error && (
-                <div
-                  role="alert"
-                  className="mt-6 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800"
-                >
-                  <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>{error}</p>
-                </div>
-              )}
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <TextField
+                id="name"
+                label="Nama lengkap"
+                icon={User}
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nama sesuai identitas"
+                error={fieldErrors.name}
+              />
 
-              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-                <Field id="name" label="Nama lengkap" error={fieldErrors.name}>
-                  <input
-                    id="name"
-                    type="text"
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Nama sesuai identitas"
-                    aria-invalid={!!fieldErrors.name}
-                    aria-describedby={fieldErrors.name ? "name-error" : undefined}
-                    className={inputClass(fieldErrors.name)}
-                  />
-                </Field>
+              <TextField
+                id="email"
+                label="Email"
+                icon={Mail}
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@kampus.ac.id"
+                error={fieldErrors.email}
+              />
 
-                <Field id="email" label="Email" error={fieldErrors.email}>
-                  <input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nama@kampus.ac.id"
-                    aria-invalid={!!fieldErrors.email}
-                    aria-describedby={fieldErrors.email ? "email-error" : undefined}
-                    className={inputClass(fieldErrors.email)}
-                  />
-                </Field>
+              <TextField
+                id="phone"
+                label="Nomor HP"
+                icon={Phone}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="0812 3456 7890"
+                error={fieldErrors.phone}
+              />
 
-                <Field id="phone" label="Nomor HP" error={fieldErrors.phone}>
-                  <input
-                    id="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="0812 3456 7890"
-                    aria-invalid={!!fieldErrors.phone}
-                    aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
-                    className={inputClass(fieldErrors.phone)}
-                  />
-                </Field>
+              <PasswordField
+                id="password"
+                label="Kata sandi"
+                icon={Lock}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimal 8 karakter"
+                error={fieldErrors.password}
+              />
 
-                <Field id="password" label="Kata sandi" error={fieldErrors.password}>
-                  <div className="relative">
-                    <input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="new-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimal 8 karakter"
-                      aria-invalid={!!fieldErrors.password}
-                      aria-describedby={fieldErrors.password ? "password-error" : undefined}
-                      className={`${inputClass(fieldErrors.password)} pr-11`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((s) => !s)}
-                      aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
+              <PasswordField
+                id="confirm"
+                label="Ulangi kata sandi"
+                icon={Lock}
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                placeholder="Ketik ulang kata sandi"
+                error={fieldErrors.confirm}
+              />
 
-                  {password && (
-                    <div className="mt-2" aria-live="polite">
-                      <div className="flex gap-1">
-                        {[1, 2, 3, 4].map((i) => (
-                          <span
-                            key={i}
-                            className={`h-1.5 flex-1 rounded-full ${
-                              i <= strength ? level.bar : "bg-stone-200"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <p className={`mt-1 text-xs ${level.text}`}>Kekuatan: {level.label}</p>
+              {/* Indikator kekuatan kata sandi, sejajar dengan kolom ulangi sandi */}
+              <div className="sm:pt-7" aria-live="polite">
+                {password && (
+                  <>
+                    <div className="flex gap-1.5">
+                      {[1, 2, 3, 4].map((i) => (
+                        <span
+                          key={i}
+                          className={`h-1.5 flex-1 rounded-full transition-colors ${
+                            i <= strength ? level.bar : "bg-stone-200"
+                          }`}
+                        />
+                      ))}
                     </div>
-                  )}
-                </Field>
+                    <p className={`mt-1.5 text-xs ${level.text}`}>Kekuatan: {level.label}</p>
+                  </>
+                )}
+              </div>
+            </div>
 
-                <Field id="confirm" label="Ulangi kata sandi" error={fieldErrors.confirm}>
-                  <div className="relative">
-                    <input
-                      id="confirm"
-                      type={showConfirm ? "text" : "password"}
-                      autoComplete="new-password"
-                      value={confirm}
-                      onChange={(e) => setConfirm(e.target.value)}
-                      placeholder="Ketik ulang kata sandi"
-                      aria-invalid={!!fieldErrors.confirm}
-                      aria-describedby={fieldErrors.confirm ? "confirm-error" : undefined}
-                      className={`${inputClass(fieldErrors.confirm)} pr-11`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirm((s) => !s)}
-                      aria-label={showConfirm ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-                    >
-                      {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </Field>
+            <div>
+              <Checkbox
+                id="terms"
+                checked={terms}
+                onChange={setTerms}
+                aria-invalid={!!fieldErrors.terms}
+                aria-describedby={fieldErrors.terms ? "terms-error" : undefined}
+              >
+                Saya menyetujui{" "}
+                <a href="/syarat" className="font-medium text-emerald-800 hover:underline">
+                  syarat penggunaan
+                </a>{" "}
+                dan{" "}
+                <a href="/privasi" className="font-medium text-emerald-800 hover:underline">
+                  kebijakan privasi
+                </a>
+                .
+              </Checkbox>
+              {fieldErrors.terms && (
+                <p id="terms-error" className="mt-1.5 text-xs text-red-700">
+                  {fieldErrors.terms}
+                </p>
+              )}
+            </div>
 
-                <div>
-                  <label className="flex cursor-pointer items-start gap-2 text-sm text-stone-700">
-                    <input
-                      type="checkbox"
-                      checked={terms}
-                      onChange={(e) => setTerms(e.target.checked)}
-                      aria-invalid={!!fieldErrors.terms}
-                      aria-describedby={fieldErrors.terms ? "terms-error" : undefined}
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 text-emerald-800 focus:ring-emerald-700"
-                    />
-                    <span>
-                      Saya menyetujui{" "}
-                      <a href="/syarat" className="font-medium text-emerald-800 hover:underline">
-                        syarat penggunaan
-                      </a>{" "}
-                      dan{" "}
-                      <a href="/privasi" className="font-medium text-emerald-800 hover:underline">
-                        kebijakan privasi
-                      </a>
-                      .
-                    </span>
-                  </label>
-                  {fieldErrors.terms && (
-                    <p id="terms-error" className="mt-1.5 text-xs text-red-700">
-                      {fieldErrors.terms}
-                    </p>
-                  )}
-                </div>
+            <SubmitButton loading={loading} loadingText="Membuat akun...">
+              Daftar
+            </SubmitButton>
+          </form>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-900 text-sm font-medium text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {loading ? "Memproses" : "Daftar"}
-                </button>
-              </form>
-
-              <p className="mt-6 text-center text-sm text-stone-600">
-                Sudah punya akun?{" "}
-                <Link to="/login" className="font-medium text-emerald-800 hover:underline">
-                  Masuk
-                </Link>
-              </p>
-            </>
-          )}
-        </div>
-      </main>
-    </div>
+          <p className="mt-5 text-center text-sm text-stone-600">
+            Sudah punya akun?{" "}
+            <Link
+              to="/login"
+              className="font-semibold text-emerald-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+            >
+              Masuk
+            </Link>
+          </p>
+        </>
+      )}
+    </AuthLayout>
   );
 };
 

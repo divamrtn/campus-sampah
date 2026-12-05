@@ -1,48 +1,42 @@
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
-import type { Kategori, StatusData } from "../../lib/sampahData";
+import { CheckCircle2, Clock, Scale, ShieldCheck, XCircle } from "lucide-react";
+import { KategoriBadge, KATEGORI_BAR } from "../../components/SampahBadge";
+import {
+  Card,
+  CardHeader,
+  DashboardSkeleton,
+  EmptyState,
+  ErrorState,
+  Hero,
+  StatCard,
+  Toolbar,
+  heroButton,
+} from "../../components/ui";
 import { getDataSampah, updateStatusSampah } from "../../lib/dataSampahStore";
+import {
+  KATEGORI_LIST,
+  formatBerat,
+  formatTanggal,
+  type StatusData,
+} from "../../lib/sampahData";
 import { getUser } from "../../lib/session";
 import { useFetch } from "../../lib/useFetch";
 
-const KATEGORI: Kategori[] = ["Organik", "Anorganik", "B3"];
-
-const KATEGORI_STYLE: Record<Kategori, string> = {
-  Organik: "bg-emerald-100 text-emerald-800",
-  Anorganik: "bg-sky-100 text-sky-800",
-  B3: "bg-purple-100 text-purple-800",
-};
-
-const badge = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium";
-
-const tgl = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+const btnApprove =
+  "rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60";
+const btnReject =
+  "rounded-md border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60";
 
 export default function DashboardPetugas() {
   const { refresh } = useOutletContext<{ refresh: () => void }>();
-  const { data: rows, loading, error, reload } = useFetch(getDataSampah);
+  const { data: rows, loading, error, reload, updatedAt } = useFetch(getDataSampah);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
   const nama = getUser()?.name ?? "Petugas";
 
-  if (loading && !rows) {
-    return <p className="text-sm text-stone-600">Memuat data...</p>;
-  }
-  if (error && !rows) {
-    return (
-      <div role="alert" className="rounded-lg bg-red-50 px-3 py-3 text-sm text-red-700">
-        <p>{error}</p>
-        <button type="button" onClick={() => void reload()} className="mt-2 font-medium underline">
-          Coba lagi
-        </button>
-      </div>
-    );
-  }
+  if (loading && !rows) return <DashboardSkeleton />;
+  if (error && !rows) return <ErrorState message={error} onRetry={() => void reload()} />;
 
   const data = rows ?? [];
   const menunggu = data.filter((d) => d.status === "Menunggu");
@@ -50,6 +44,7 @@ export default function DashboardPetugas() {
   const beratVerified = data
     .filter((d) => d.status === "Terverifikasi")
     .reduce((sum, d) => sum + d.beratKg, 0);
+  const antrean = menunggu.slice(0, 5);
 
   const ubahStatus = async (id: string, baru: "Terverifikasi" | "Ditolak") => {
     setActionError("");
@@ -65,127 +60,189 @@ export default function DashboardPetugas() {
     }
   };
 
-  const stats = [
-    { label: "Menunggu verifikasi", value: menunggu.length.toString() },
-    { label: "Terverifikasi", value: hitung("Terverifikasi").toString() },
-    { label: "Ditolak", value: hitung("Ditolak").toString() },
-    {
-      label: "Berat terverifikasi",
-      value: `${beratVerified.toLocaleString("id-ID", { maximumFractionDigits: 1 })} kg`,
-    },
-  ];
+  const actions = (id: string) => (
+    <div className="flex gap-2">
+      <button
+        type="button"
+        disabled={busyId === id}
+        onClick={() => void ubahStatus(id, "Terverifikasi")}
+        className={btnApprove}
+      >
+        Setujui
+      </button>
+      <button
+        type="button"
+        disabled={busyId === id}
+        onClick={() => void ubahStatus(id, "Ditolak")}
+        className={btnReject}
+      >
+        Tolak
+      </button>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
-      {/* Sapaan */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-emerald-900 p-6 text-white">
-        <div>
-          <p className="text-sm text-emerald-200">Selamat bertugas</p>
-          <h2 className="text-2xl font-semibold">{nama}</h2>
-          <p className="mt-1 text-sm text-emerald-100">
-            {menunggu.length > 0
-              ? `Ada ${menunggu.length} setoran yang menunggu verifikasi kamu.`
-              : "Semua setoran sudah diverifikasi."}
-          </p>
-        </div>
-        <Link
-          to="/petugas/verifikasi"
-          className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-emerald-900 hover:bg-emerald-50"
-        >
-          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          Mulai verifikasi
-        </Link>
-      </div>
+      <Toolbar
+        title="Ringkasan tugas"
+        updatedAt={updatedAt}
+        loading={loading}
+        onReload={() => void reload()}
+      />
+
+      <Hero
+        eyebrow="Selamat bertugas"
+        title={nama}
+        description={
+          menunggu.length > 0
+            ? `Ada ${menunggu.length} setoran yang menunggu verifikasi kamu.`
+            : "Semua setoran sudah diverifikasi. Kerja bagus."
+        }
+        action={
+          <Link to="/petugas/verifikasi" className={heroButton}>
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Mulai verifikasi
+          </Link>
+        }
+      />
 
       {actionError && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </p>
       )}
 
-      {/* Statistik */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-stone-200 bg-white p-4">
-            <p className="text-sm text-stone-500">{s.label}</p>
-            <p className="mt-1 text-2xl font-semibold text-stone-900">{s.value}</p>
-          </div>
-        ))}
+        <StatCard
+          label="Menunggu verifikasi"
+          value={menunggu.length.toString()}
+          icon={Clock}
+          tone="amber"
+          hint={menunggu.length > 0 ? "Perlu tindakan" : "Tidak ada antrean"}
+        />
+        <StatCard
+          label="Terverifikasi"
+          value={hitung("Terverifikasi").toString()}
+          icon={CheckCircle2}
+          tone="green"
+          hint="Setoran disetujui"
+        />
+        <StatCard
+          label="Ditolak"
+          value={hitung("Ditolak").toString()}
+          icon={XCircle}
+          tone="stone"
+          hint="Setoran tidak disetujui"
+        />
+        <StatCard
+          label="Berat terverifikasi"
+          value={formatBerat(beratVerified)}
+          icon={Scale}
+          tone="sky"
+          hint="Total semua waktu"
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Antrean per kategori */}
-        <section className="rounded-xl border border-stone-200 bg-white p-4">
-          <h3 className="mb-4 font-semibold text-stone-900">Antrean per kategori</h3>
-          <ul className="space-y-3">
-            {KATEGORI.map((k) => {
+        <Card>
+          <CardHeader title="Antrean per kategori" description="Setoran yang menunggu" />
+          <ul className="space-y-4 p-5">
+            {KATEGORI_LIST.map((k) => {
               const jumlah = menunggu.filter((d) => d.kategori === k).length;
+              const pct = menunggu.length > 0 ? (jumlah / menunggu.length) * 100 : 0;
               return (
-                <li key={k} className="flex items-center justify-between text-sm">
-                  <span className={`${badge} ${KATEGORI_STYLE[k]}`}>{k}</span>
-                  <span className="font-medium text-stone-800">{jumlah} setoran</span>
+                <li key={k}>
+                  <div className="mb-1.5 flex items-center justify-between text-sm">
+                    <KategoriBadge value={k} />
+                    <span className="font-medium tabular-nums text-stone-800">{jumlah} setoran</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-stone-100" aria-hidden="true">
+                    <div className={`h-full rounded-full ${KATEGORI_BAR[k]}`} style={{ width: `${pct}%` }} />
+                  </div>
                 </li>
               );
             })}
           </ul>
-        </section>
+        </Card>
 
-        {/* Antrean verifikasi */}
-        <section className="rounded-xl border border-stone-200 bg-white lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
-            <h3 className="font-semibold text-stone-900">Antrean verifikasi</h3>
-            <Link to="/petugas/verifikasi" className="text-sm text-emerald-700 hover:underline">
-              Lihat semua
-            </Link>
-          </div>
-          {menunggu.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-stone-500">
-              Tidak ada setoran yang menunggu.
-            </p>
+        <Card className="lg:col-span-2">
+          <CardHeader
+            title="Antrean verifikasi"
+            description={menunggu.length > 5 ? `Menampilkan 5 dari ${menunggu.length}` : undefined}
+            action={
+              <Link to="/petugas/verifikasi" className="font-medium text-emerald-700 hover:underline">
+                Lihat semua
+              </Link>
+            }
+          />
+          {antrean.length === 0 ? (
+            <EmptyState
+              title="Antrean kosong"
+              description="Setoran baru dari mahasiswa akan muncul di sini."
+            />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-sm">
-                <tbody>
-                  {menunggu.slice(0, 5).map((d) => (
-                    <tr key={d.id} className="border-b border-stone-100 last:border-0">
-                      <td className="px-4 py-3 font-semibold text-stone-900">{d.id}</td>
-                      <td className="px-4 py-3">{tgl(d.tanggal)}</td>
-                      <td className="px-4 py-3">{d.lokasi}</td>
-                      <td className="px-4 py-3">
-                        <span className={`${badge} ${KATEGORI_STYLE[d.kategori]}`}>
-                          {d.kategori}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        {d.beratKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} kg
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            type="button"
-                            disabled={busyId === d.id}
-                            onClick={() => void ubahStatus(d.id, "Terverifikasi")}
-                            className="rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
-                          >
-                            Setujui
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busyId === d.id}
-                            onClick={() => void ubahStatus(d.id, "Ditolak")}
-                            className="rounded-md border border-red-300 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
-                          >
-                            Tolak
-                          </button>
-                        </div>
-                      </td>
+            <>
+              {/* HP: kartu */}
+              <ul className="divide-y divide-stone-100 md:hidden">
+                {antrean.map((d) => (
+                  <li key={d.id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-stone-900">{d.id}</p>
+                        <p className="text-xs text-stone-500">
+                          {formatTanggal(d.tanggal)} · {d.lokasi}
+                        </p>
+                      </div>
+                      <KategoriBadge value={d.kategori} />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-medium tabular-nums text-stone-800">
+                        {formatBerat(d.beratKg)}
+                      </p>
+                      {actions(d.id)}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Layar lebar: tabel */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-stone-100 text-xs uppercase tracking-wide text-stone-500">
+                      <th scope="col" className="px-5 py-3 font-medium">ID</th>
+                      <th scope="col" className="px-3 py-3 font-medium">Tanggal</th>
+                      <th scope="col" className="px-3 py-3 font-medium">Lokasi</th>
+                      <th scope="col" className="px-3 py-3 font-medium">Kategori</th>
+                      <th scope="col" className="px-3 py-3 text-right font-medium">Berat</th>
+                      <th scope="col" className="px-5 py-3">
+                        <span className="sr-only">Aksi</span>
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {antrean.map((d) => (
+                      <tr key={d.id} className="hover:bg-stone-50">
+                        <td className="px-5 py-3 font-semibold text-stone-900">{d.id}</td>
+                        <td className="px-3 py-3 text-stone-700">{formatTanggal(d.tanggal)}</td>
+                        <td className="px-3 py-3 text-stone-700">{d.lokasi}</td>
+                        <td className="px-3 py-3">
+                          <KategoriBadge value={d.kategori} />
+                        </td>
+                        <td className="px-3 py-3 text-right tabular-nums text-stone-900">
+                          {formatBerat(d.beratKg)}
+                        </td>
+                        <td className="px-5 py-3">
+                          <div className="flex justify-end">{actions(d.id)}</div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
-        </section>
+        </Card>
       </div>
     </div>
   );

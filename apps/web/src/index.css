@@ -1,1 +1,163 @@
 @import "tailwindcss";
+
+/* ==========================================================================
+   TEMA WARNA, SATU-SATUNYA TEMPAT UNTUK MENGGANTI WARNA UTAMA APLIKASI
+
+   brand-*  : warna utama (sidebar, banner, tombol, tautan)
+   accent-* : warna penyorot (garis menu aktif, label kecil, logo)
+
+   Cara mengganti tema: tambahkan atribut pada <html> di index.html
+     <html lang="id" data-theme="emerald">      navy (bawaan) | emerald | graphite
+   ========================================================================== */
+
+
+/* Daftarkan token agar bisa dipakai sebagai class: bg-brand-900, text-accent-300, dst. */
+
+@theme inline {
+    --color-brand-50: var(--brand-50);
+    --color-brand-100: var(--brand-100);
+    --color-brand-200: var(--brand-200);
+    --color-brand-300: var(--brand-300);
+    --color-brand-400: var(--brand-400);
+    --color-brand-500: var(--brand-500);
+    --color-brand-600: var(--brand-600);
+    --color-brand-700: var(--brand-700);
+    --color-brand-800: var(--brand-800);
+    --color-brand-900: var(--brand-900);
+    --color-brand-950: var(--brand-950);
+    --color-accent-50: var(--accent-50);
+    --color-accent-100: var(--accent-100);
+    --color-accent-200: var(--accent-200);
+    --color-accent-300: var(--accent-300);
+    --color-accent-400: var(--accent-400);
+    --color-accent-500: var(--accent-500);
+    --color-accent-600: var(--accent-600);
+    --color-accent-700: var(--accent-700);
+    --color-accent-800: var(--accent-800);
+    --color-accent-900: var(--accent-900);
+}
+
+
+/* ---------- NAVY (bawaan): biru tua korporat dengan aksen teal ---------- */
+
+:root,
+[data-theme="navy"] {
+    --brand-50: #f2f6fb;
+    --brand-100: #e3ebf5;
+    --brand-200: #c8d8ec;
+    --brand-300: #9db9dc;
+    --brand-400: #6b92c6;
+    --brand-500: #4a74ad;
+    --brand-600: #385b8f;
+    --brand-700: #2d4a74;
+    --brand-800: #263d5d;
+    --brand-900: #1b2d47;
+    --brand-950: #0f1b2e;
+    --accent-50: #eefaf8;
+    --accent-100: #d3f1ec;
+    --accent-200: #a8e2d9;
+    --accent-300: #74cdc1;
+    --accent-400: #43b2a4;
+    --accent-500: #299588;
+    --accent-600: #1e7870;
+    --accent-700: #1c615b;
+    --accent-800: #1a4e4a;
+    --accent-900: #19413e;
+}
+
+
+/* ---------- EMERALD: hijau tua korporat dengan aksen emas ---------- */
+
+[data-theme="emerald"] {
+    --brand-50: #f1f8f5;
+    --brand-100: #dcefe6;
+    --brand-200: #bbdfcf;
+    --brand-300: #8cc8b0;
+    --brand-400: #5aab8e;
+    --brand-500: #3a8e72;
+    --brand-600: #2b725b;
+    --brand-700: #255b4a;
+    --brand-800: #20493d;
+    --brand-900: #173a30;
+    --brand-950: #0c211b;
+    --accent-50: #fdf8ec;
+    --accent-100: #faefcf;
+    --accent-200: #f4dd9d;
+    --accent-300: #ecc766;
+    --accent-400: #e2ae3b;
+    --accent-500: #cf9421;
+    --accent-600: #ad751a;
+    --accent-700: #8a5a19;
+    --accent-800: #704819;
+    --accent-900: #5e3c19;
+}
+
+
+/* ---------- GRAPHITE: abu grafit dengan aksen indigo ---------- */
+
+[data-theme="graphite"] {
+    --brand-50: #f5f6f8;
+    --brand-100: #e8eaee;
+    --brand-200: #d0d5dd;
+    --brand-300: #a9b1bf;
+    --brand-400: #7b869a;
+    --brand-500: #5b667b;
+    --brand-600: #465064;
+    --brand-700: #394152;
+    --brand-800: #2c3341;
+    --brand-900: #1f2530;
+    --brand-950: #12151c;
+    --accent-50: #eef3fd;
+    --accent-100: #dbe5fb;
+    --accent-200: #bccdf7;
+    --accent-300: #92aef1;
+    --accent-400: #6788e8;
+    --accent-500: #4a69dc;
+    --accent-600: #3b52c4;
+    --accent-700: #3342a0;
+    --accent-800: #2e3a80;
+    --accent-900: #2a3367;
+}
+
+@theme {
+    --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.07);
+    /* Skala "emerald" ditimpa menjadi biru tua. Semua kelas emerald-* di
+     seluruh aplikasi otomatis mengikuti. */
+    --color-emerald-50: #eff4ff;
+    --color-emerald-100: #dbe6fe;
+    --color-emerald-200: #bfd0fd;
+    --color-emerald-300: #93b4fb;
+    --color-emerald-400: #6090f7;
+    --color-emerald-500: #3b6df0;
+    --color-emerald-600: #2552d9;
+    --color-emerald-700: #1d44b8;
+    --color-emerald-800: #1e3a8a;
+    --color-emerald-900: #172a6b;
+    --color-emerald-950: #0f1c4d;
+    /* Aksen "lime" (penanda menu aktif, logo) menjadi biru muda. */
+    --color-lime-300: #93c5fd;
+    --color-lime-400: #60a5fa;
+    --color-lime-500: #3b82f6;
+    --color-lime-700: #1d4ed8;
+}
+
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+     :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+        outline: 2px solid var(--color-emerald-700);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

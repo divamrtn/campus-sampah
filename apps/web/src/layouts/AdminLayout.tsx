@@ -1,7 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import AdminSidebar from "../components/AdminSidebar";
-import Header from "../components/Header";
+import { Plus, Settings } from "lucide-react";
+import PageHeading, { type Breadcrumb } from "../components/PageHeading";
+import TopNav, { type NotificationItem } from "../components/TopNav";
+import { ADMIN_NAV } from "../lib/navigation";
+import { fetchSampah } from "../lib/sampahData";
 import {
   ROLE_LABELS,
   clearAuth,
@@ -10,16 +13,6 @@ import {
   isAuthenticated,
   onAuthChange,
 } from "../lib/session";
-
-interface Breadcrumb {
-  label: string;
-  href?: string;
-}
-
-interface AdminLayoutProps {
-  user?: { name: string; role: string };
-  onLogout?: () => void;
-}
 
 /** Judul dan breadcrumb per route. Tambahkan sesuai route project kamu. */
 const PAGES: Record<string, { title: string; breadcrumbs: Breadcrumb[] }> = {
@@ -95,17 +88,18 @@ const PAGES: Record<string, { title: string; breadcrumbs: Breadcrumb[] }> = {
   },
 };
 
-const AdminLayout = ({ user: userProp, onLogout: onLogoutProp }: AdminLayoutProps) => {
+const AdminLayout = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const [menunggu, setMenunggu] = useState(0);
 
   const stored = getUser();
+  const isAdmin = isAuthenticated() && stored?.role === "admin";
 
   const handleLogout = () => {
     clearAuth();
     navigate("/login", { replace: true });
   };
-  const onLogout = onLogoutProp ?? handleLogout;
 
   // Kalau logout di tab lain, tab ini ikut keluar.
   // Hook harus dipanggil sebelum return bersyarat di bawah.
@@ -114,6 +108,23 @@ const AdminLayout = ({ user: userProp, onLogout: onLogoutProp }: AdminLayoutProp
       if (!isAuthenticated()) navigate("/login", { replace: true });
     });
   }, [navigate]);
+
+  // Jumlah data menunggu verifikasi untuk lencana menu dan lonceng.
+  // Dimuat ulang setiap pindah halaman. Hanya untuk admin, supaya tidak memicu 403.
+  useEffect(() => {
+    if (!isAdmin) return;
+    let batal = false;
+    fetchSampah()
+      .then((rows) => {
+        if (!batal) setMenunggu(rows.filter((r) => r.status === "Menunggu").length);
+      })
+      .catch(() => {
+        /* lencana tidak kritis, abaikan kalau gagal */
+      });
+    return () => {
+      batal = true;
+    };
+  }, [isAdmin, pathname]);
 
   // Penjaga akses: harus login, dan hanya admin yang boleh di sini.
   // Petugas dan mahasiswa dialihkan ke area miliknya.
@@ -124,41 +135,48 @@ const AdminLayout = ({ user: userProp, onLogout: onLogoutProp }: AdminLayoutProp
     return <Navigate to={homePathForRole(stored.role)} replace />;
   }
 
-  // Pakai data dari props kalau ada, kalau tidak ambil dari penyimpanan login
-  const user = userProp ?? { name: stored.name, role: ROLE_LABELS[stored.role] };
+  const user = { name: stored.name, role: ROLE_LABELS[stored.role] };
 
   const page = PAGES[pathname] ?? {
     title: "Admin",
     breadcrumbs: [{ label: "Admin" }],
   };
 
+  const notifications: NotificationItem[] =
+    menunggu > 0
+      ? [
+          {
+            id: 1,
+            title: `${menunggu} data menunggu verifikasi`,
+            description: "Periksa dan setujui data yang baru masuk.",
+            unread: true,
+            to: "/admin/sampah/verifikasi",
+          },
+        ]
+      : [];
+
   return (
-    <div className="flex min-h-screen bg-stone-50 text-stone-900">
-      <AdminSidebar
-        activePath={pathname}
-        onNavigate={(href) => navigate(href)}
-        onLogout={onLogout}
+    <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
+      <TopNav
+        entries={ADMIN_NAV}
+        subtitle="Panel admin"
+        homeHref="/admin/dashboard"
+        pathname={pathname}
         user={user}
+        badges={{ menunggu }}
+        maxWidth="7xl"
+        action={{ label: "Input data", href: "/admin/sampah/tambah", icon: Plus }}
+        onSearch={(q) => navigate(`/admin/sampah?q=${encodeURIComponent(q)}`)}
+        notifications={notifications}
+        profileLinks={[{ label: "Pengaturan", href: "/admin/pengaturan", icon: Settings }]}
+        onLogout={handleLogout}
       />
 
       {/* min-w-0 mencegah tabel lebar mendorong layout keluar layar */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Header
-          title={page.title}
-          breadcrumbs={page.breadcrumbs}
-          user={user}
-          onAddData={() => navigate("/admin/sampah/tambah")}
-          onSearch={(q) => navigate(`/admin/sampah?q=${encodeURIComponent(q)}`)}
-          onSettings={() => navigate("/admin/pengaturan")}
-          onLogout={onLogout}
-        />
-
-        <main className="flex-1 p-4 lg:p-6">
-          <div className="mx-auto w-full max-w-7xl">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+      <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 lg:px-6">
+        <PageHeading title={page.title} breadcrumbs={page.breadcrumbs} />
+        <Outlet />
+      </main>
     </div>
   );
 };
