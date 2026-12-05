@@ -51,7 +51,7 @@ const TONE: Record<Tone, string> = {
   navy: "bg-emerald-100 text-emerald-900",
   emerald: "bg-emerald-100 text-emerald-800",
   green: "bg-green-100 text-green-800",
-  sky: "bg-sky-100 text-sky-800",
+  sky: "bg-brand-100 text-brand-800",
   purple: "bg-purple-100 text-purple-800",
   amber: "bg-amber-100 text-amber-800",
   stone: "bg-stone-100 text-stone-700",

@@ -2,7 +2,7 @@ import type { Kategori, StatusData } from "../lib/sampahData";
 
 const KATEGORI_STYLE: Record<Kategori, string> = {
   Organik: "bg-green-100 text-green-800",
-  Anorganik: "bg-sky-100 text-sky-800",
+  Anorganik: "bg-brand-100 text-brand-800",
   B3: "bg-purple-100 text-purple-800",
 };
 
@@ -15,7 +15,7 @@ const STATUS_STYLE: Record<StatusData, string> = {
 /** Warna batang/penanda per kategori, dipakai grafik dan daftar. */
 export const KATEGORI_BAR: Record<Kategori, string> = {
   Organik: "bg-green-600",
-  Anorganik: "bg-sky-600",
+  Anorganik: "bg-brand-600",
   B3: "bg-purple-600",
 };
 

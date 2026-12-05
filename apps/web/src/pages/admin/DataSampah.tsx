@@ -19,7 +19,7 @@ import { useFetch } from "../../lib/useFetch";
 
 const KATEGORI_STYLE: Record<Kategori, string> = {
   Organik: "bg-emerald-100 text-emerald-800",
-  Anorganik: "bg-sky-100 text-sky-800",
+  Anorganik: "bg-brand-100 text-brand-800",
   B3: "bg-purple-100 text-purple-800",
 };
 

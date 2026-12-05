@@ -43,7 +43,7 @@ interface TopNavProps {
 const WIDTH = { "6xl": "max-w-6xl", "7xl": "max-w-7xl" } as const;
 
 const ring =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1";
 
 const countPill =
   "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-stone-900";
@@ -123,12 +123,12 @@ function MenuLink({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={`flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-stone-100 ${ring} ${
-        active ? "bg-blue-50" : ""
+        active ? "bg-brand-50" : ""
       }`}
     >
       <span
         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-          active ? "bg-blue-900 text-white" : "bg-stone-100 text-stone-600"
+          active ? "bg-brand-900 text-white" : "bg-stone-100 text-stone-600"
         }`}
       >
         <Icon className="h-4 w-4" aria-hidden="true" />
@@ -217,11 +217,11 @@ export default function TopNav({
   const toggle = (id: string) => setOpen((cur) => (cur === id ? null : id));
   const initial = user.name.charAt(0).toUpperCase();
 
-  const itemBase = `relative inline-flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600`;
+  const itemBase = `relative inline-flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600`;
   const underline =
-    "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-blue-700";
+    "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand-700";
   const tone = (active: boolean) =>
-    active ? `text-blue-900 ${underline}` : "text-stone-600 hover:text-stone-900";
+    active ? `text-brand-900 ${underline}` : "text-stone-600 hover:text-stone-900";
 
   const iconButton = `relative flex h-10 w-10 items-center justify-center rounded-lg text-stone-600 transition-colors hover:bg-stone-100 ${ring}`;
   const panel =
@@ -246,7 +246,7 @@ export default function TopNav({
 
         {/* Merek */}
         <Link to={homeHref} className={`flex shrink-0 items-center gap-3 rounded-lg ${ring}`}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-900 text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-900 text-white">
             <Recycle className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="hidden leading-tight sm:block">
@@ -353,7 +353,7 @@ export default function TopNav({
           {action && (
             <Link
               to={action.href}
-              className={`flex h-10 items-center gap-2 rounded-lg bg-blue-900 px-3 text-sm font-medium text-white transition-colors hover:bg-blue-800 sm:px-4 ${ring}`}
+              className={`flex h-10 items-center gap-2 rounded-lg bg-brand-900 px-3 text-sm font-medium text-white transition-colors hover:bg-brand-800 sm:px-4 ${ring}`}
             >
               <action.icon className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">{action.label}</span>
@@ -387,7 +387,7 @@ export default function TopNav({
                     <button
                       type="button"
                       onClick={() => setReadIds(notifications.map((n) => n.id))}
-                      className={`rounded text-xs font-medium text-blue-800 hover:underline ${ring}`}
+                      className={`rounded text-xs font-medium text-brand-800 hover:underline ${ring}`}
                     >
                       Tandai semua dibaca
                     </button>
@@ -405,7 +405,7 @@ export default function TopNav({
                         <>
                           <span
                             className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                              isUnread ? "bg-blue-600" : "bg-transparent"
+                              isUnread ? "bg-brand-600" : "bg-transparent"
                             }`}
                             aria-hidden="true"
                           />
@@ -449,7 +449,7 @@ export default function TopNav({
               aria-label="Menu akun"
               className={`flex h-10 items-center gap-2 rounded-lg pl-1 pr-1 transition-colors hover:bg-stone-100 xl:pr-2 ${ring}`}
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-900 text-sm font-semibold text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-900 text-sm font-semibold text-white">
                 {initial}
               </span>
               <span className="hidden text-left leading-tight xl:block">
@@ -519,7 +519,7 @@ export default function TopNav({
                     to={entry.href}
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium ${
-                      active ? "bg-blue-50 text-blue-900" : "text-stone-700 hover:bg-stone-100"
+                      active ? "bg-brand-50 text-brand-900" : "text-stone-700 hover:bg-stone-100"
                     }`}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -557,7 +557,7 @@ export default function TopNav({
                               aria-current={active ? "page" : undefined}
                               className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm ${
                                 active
-                                  ? "bg-blue-50 font-medium text-blue-900"
+                                  ? "bg-brand-50 font-medium text-brand-900"
                                   : "text-stone-600 hover:bg-stone-100"
                               }`}
                             >
@@ -576,7 +576,7 @@ export default function TopNav({
 
           <div className="border-t border-stone-200 p-3">
             <div className="flex items-center gap-3 px-3 py-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-900 text-sm font-semibold text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-900 text-sm font-semibold text-white">
                 {initial}
               </span>
               <div className="min-w-0">

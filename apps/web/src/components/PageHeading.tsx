@@ -22,7 +22,7 @@ export default function PageHeading({
             return (
               <li key={`${crumb.label}-${i}`} className="flex items-center gap-1">
                 {crumb.href && !last ? (
-                  <Link to={crumb.href} className="hover:text-blue-800 hover:underline">
+                  <Link to={crumb.href} className="hover:text-brand-800 hover:underline">
                     {crumb.label}
                   </Link>
                 ) : (

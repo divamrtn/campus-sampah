@@ -28,7 +28,7 @@ const STATUS_LIST: StatusAngkut[] = ["Dijadwalkan", "Dalam perjalanan", "Selesai
 
 const STATUS_STYLE: Record<StatusAngkut, string> = {
   Dijadwalkan: "bg-amber-100 text-amber-800",
-  "Dalam perjalanan": "bg-sky-100 text-sky-800",
+  "Dalam perjalanan": "bg-brand-100 text-brand-800",
   Selesai: "bg-emerald-100 text-emerald-800",
 };
 

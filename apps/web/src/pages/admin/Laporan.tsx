@@ -10,7 +10,7 @@ const DATA: Record<Periode, { Organik: number; Anorganik: number; B3: number; se
   "Tahun ini": { Organik: 19800, Anorganik: 27400, B3: 1750, setoran: 2010 },
 };
 
-const WARNA = { Organik: "bg-emerald-600", Anorganik: "bg-sky-600", B3: "bg-purple-600" } as const;
+const WARNA = { Organik: "bg-emerald-600", Anorganik: "bg-brand-600", B3: "bg-purple-600" } as const;
 const KATEGORI = ["Organik", "Anorganik", "B3"] as const;
 
 const control =
