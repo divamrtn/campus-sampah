@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Plus, Settings } from "lucide-react";
+import { Plus, Settings, User } from "lucide-react";
 import PageHeading, { type Breadcrumb } from "../components/PageHeading";
 import TopNav, { type NotificationItem } from "../components/TopNav";
 import { ADMIN_NAV } from "../lib/navigation";
+import { useSessionUser } from "../lib/profile";
 import { fetchSampah } from "../lib/sampahData";
 import {
   ROLE_LABELS,
   clearAuth,
-  getUser,
   homePathForRole,
   isAuthenticated,
   onAuthChange,
@@ -86,6 +86,10 @@ const PAGES: Record<string, { title: string; breadcrumbs: Breadcrumb[] }> = {
     title: "Pengaturan",
     breadcrumbs: [{ label: "Admin" }, { label: "Sistem" }, { label: "Pengaturan" }],
   },
+  "/admin/profil": {
+    title: "Profil saya",
+    breadcrumbs: [{ label: "Admin" }, { label: "Akun" }, { label: "Profil saya" }],
+  },
 };
 
 const AdminLayout = () => {
@@ -93,7 +97,7 @@ const AdminLayout = () => {
   const navigate = useNavigate();
   const [menunggu, setMenunggu] = useState(0);
 
-  const stored = getUser();
+  const stored = useSessionUser();
   const isAdmin = isAuthenticated() && stored?.role === "admin";
 
   const handleLogout = () => {
@@ -168,7 +172,10 @@ const AdminLayout = () => {
         action={{ label: "Input data", href: "/admin/sampah/tambah", icon: Plus }}
         onSearch={(q) => navigate(`/admin/sampah?q=${encodeURIComponent(q)}`)}
         notifications={notifications}
-        profileLinks={[{ label: "Pengaturan", href: "/admin/pengaturan", icon: Settings }]}
+        profileLinks={[
+          { label: "Profil saya", href: "/admin/profil", icon: User },
+          { label: "Pengaturan", href: "/admin/pengaturan", icon: Settings },
+        ]}
         onLogout={handleLogout}
       />
 

@@ -1,8 +1,14 @@
 {
-	"devDependencies": {
-		"prisma": "6.19.3"
-	},
-	"dependencies": {
-		"@prisma/client": "6.19.3"
-	}
+    "devDependencies": {
+        "prisma": "6.19.3",
+        "tsx": "^4.23.15"
+    },
+    "dependencies": {
+        "@prisma/client": "6.19.3",
+        "bcryptjs": "^3.0.3"
+    },
+    "name": "@campus/database",
+    "prisma": {
+        "seed": "tsx prisma/seed.ts"
+    }
 }

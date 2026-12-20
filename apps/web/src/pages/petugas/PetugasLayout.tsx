@@ -1,12 +1,13 @@
 import { useEffect } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { User } from "lucide-react";
 import PageHeading, { type Breadcrumb } from "../../components/PageHeading";
 import TopNav, { type NotificationItem } from "../../components/TopNav";
 import { PETUGAS_NAV } from "../../lib/navigation";
+import { useSessionUser } from "../../lib/profile";
 import {
   ROLE_LABELS,
   clearAuth,
-  getUser,
   homePathForRole,
   isAuthenticated,
   onAuthChange,
@@ -28,13 +29,17 @@ const PAGES: Record<string, { title: string; breadcrumbs: Breadcrumb[] }> = {
     title: "Data sampah",
     breadcrumbs: [{ label: "Petugas" }, { label: "Tugas" }, { label: "Data sampah" }],
   },
+  "/petugas/profil": {
+    title: "Profil saya",
+    breadcrumbs: [{ label: "Petugas" }, { label: "Akun" }, { label: "Profil saya" }],
+  },
 };
 
 const PetugasLayout = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
-  const stored = getUser();
+  const stored = useSessionUser();
   const isPetugas = isAuthenticated() && stored?.role === "petugas";
 
   // Data untuk lencana "Menunggu". Hook harus dipanggil sebelum return bersyarat.
@@ -93,6 +98,7 @@ const PetugasLayout = () => {
         badges={{ menunggu }}
         maxWidth="6xl"
         notifications={notifications}
+        profileLinks={[{ label: "Profil saya", href: "/petugas/profil", icon: User }]}
         onLogout={handleLogout}
       />
 

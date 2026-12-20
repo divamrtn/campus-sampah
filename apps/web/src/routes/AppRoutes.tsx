@@ -22,6 +22,7 @@ import PetugasLayout from "../pages/petugas/PetugasLayout";
 import DashboardPetugas from "../pages/petugas/DashboardPetugas";
 import VerifikasiSetoran from "../pages/petugas/VerifikasiSetoran";
 import DataSampahPetugas from "../pages/petugas/DataSampahPetugas";
+import Profil from "../pages/shared/Profil";
 
 const AppRoutes = () => {
   return (
@@ -64,6 +65,7 @@ const AppRoutes = () => {
           {/* Sistem */}
           <Route path="laporan" element={<Laporan />} />
           <Route path="pengaturan" element={<Pengaturan />} />
+          <Route path="profil" element={<Profil />} />
 
           <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
         </Route>
@@ -76,6 +78,7 @@ const AppRoutes = () => {
           <Route path="dashboard" element={<DashboardPetugas />} />
           <Route path="verifikasi" element={<VerifikasiSetoran />} />
           <Route path="data" element={<DataSampahPetugas />} />
+          <Route path="profil" element={<Profil />} />
           <Route path="*" element={<Navigate to="/petugas/dashboard" replace />} />
         </Route>
       </Route>
@@ -87,6 +90,7 @@ const AppRoutes = () => {
           <Route path="dashboard" element={<DashboardMahasiswa />} />
           <Route path="setor" element={<SetorSampah />} />
           <Route path="riwayat" element={<RiwayatSetoran />} />
+          <Route path="profil" element={<Profil />} />
           <Route path="*" element={<Navigate to="/mahasiswa/dashboard" replace />} />
         </Route>
       </Route>

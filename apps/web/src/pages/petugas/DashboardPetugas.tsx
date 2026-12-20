@@ -12,7 +12,7 @@ import {
   StatCard,
   Toolbar,
   heroButton,
-} from "../../components/ui";
+} from "../../components/Ui";
 import { getDataSampah, updateStatusSampah } from "../../lib/dataSampahStore";
 import {
   KATEGORI_LIST,

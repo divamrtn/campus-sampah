@@ -11,7 +11,7 @@ import {
   StackedBars,
   Toolbar,
   type Tone,
-} from "../../components/ui";
+} from "../../components/Ui";
 import {
   KATEGORI_LIST,
   fetchSampah,

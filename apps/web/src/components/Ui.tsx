@@ -124,7 +124,7 @@ export const Hero = ({
   description: string;
   action?: ReactNode;
 }) => (
-  <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-emerald-950 via-emerald-900 to-emerald-800 p-6 text-white shadow-card sm:p-7">
+  <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-emerald-950 via-emerald-900 to-emerald-800 p-6 text-white shadow-card ring-1 ring-white/10 sm:p-7">
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:20px_20px]"
@@ -154,8 +154,8 @@ export const Toolbar = ({
 }) => (
   <div className="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h2 className="text-lg font-semibold tracking-tight text-stone-900">{title}</h2>
-      <p className="text-xs text-stone-500">
+      <h2 className="text-lg font-semibold tracking-tight text-white">{title}</h2>
+      <p className="text-xs text-emerald-200/70">
         {new Date().toLocaleDateString("id-ID", {
           weekday: "long",
           day: "numeric",
@@ -164,7 +164,7 @@ export const Toolbar = ({
         })}
       </p>
     </div>
-    <div className="flex items-center gap-3 text-xs text-stone-500">
+    <div className="flex items-center gap-3 text-xs text-emerald-200/70">
       {updatedAt && (
         <span>
           Diperbarui{" "}
@@ -175,7 +175,7 @@ export const Toolbar = ({
         type="button"
         onClick={onReload}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-60"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300 disabled:opacity-60"
       >
         <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
         Muat ulang

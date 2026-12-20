@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus, Search, SearchX, X } from "lucide-react";
 import {
   KATEGORI_LIST,
-  SAMPAH_DATA,
   STATUS_LIST,
   formatBerat,
   formatTanggal,
@@ -11,6 +10,8 @@ import {
   type StatusData,
 } from "../lib/sampahData";
 import { KategoriBadge, StatusBadge } from "../components/SampahBadge";
+import { getDataSampah } from "../lib/dataSampahStore";
+import { useFetch } from "../lib/useFetch";
 
 const PAGE_SIZE = 8;
 
@@ -18,6 +19,7 @@ const selectClass =
   "h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-800 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20";
 
 const DataSampah = () => {
+  const { data: allRows, loading, error, reload } = useFetch(getDataSampah);
   const [query, setQuery] = useState("");
   const [kategori, setKategori] = useState<Kategori | "">("");
   const [status, setStatus] = useState<StatusData | "">("");
@@ -25,13 +27,15 @@ const DataSampah = () => {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SAMPAH_DATA.filter((r) => {
-      if (kategori && r.kategori !== kategori) return false;
-      if (status && r.status !== status) return false;
-      if (q && !`${r.id} ${r.lokasi} ${r.petugas}`.toLowerCase().includes(q)) return false;
-      return true;
-    }).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id));
-  }, [query, kategori, status]);
+    return (allRows ?? [])
+      .filter((r) => {
+        if (kategori && r.kategori !== kategori) return false;
+        if (status && r.status !== status) return false;
+        if (q && !`${r.id} ${r.lokasi} ${r.petugas}`.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id));
+  }, [allRows, query, kategori, status]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -117,6 +121,21 @@ const DataSampah = () => {
 
       {/* Tabel */}
       <div className="rounded-xl border border-stone-200 bg-white">
+        {loading && <p className="px-5 py-6 text-sm text-stone-500">Memuat data...</p>}
+
+        {error && (
+          <div className="flex items-center justify-between gap-3 px-5 py-4 text-sm text-red-700">
+            <p>Gagal memuat data.</p>
+            <button
+              type="button"
+              onClick={() => reload()}
+              className="font-medium hover:underline"
+            >
+              Coba lagi
+            </button>
+          </div>
+        )}
+
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-stone-200 bg-stone-50 text-stone-600">
@@ -146,7 +165,7 @@ const DataSampah = () => {
           </table>
         </div>
 
-        {rows.length === 0 && (
+        {!loading && !error && rows.length === 0 && (
           <div className="flex flex-col items-center gap-2 px-4 py-14 text-center">
             <SearchX className="h-8 w-8 text-stone-400" />
             <p className="font-medium text-stone-900">Data tidak ditemukan</p>

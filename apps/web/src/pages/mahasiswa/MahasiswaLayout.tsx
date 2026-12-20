@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { PackagePlus } from "lucide-react";
+import { PackagePlus, User } from "lucide-react";
 import PageHeading, { type Breadcrumb } from "../../components/PageHeading";
 import TopNav, { type NotificationItem } from "../../components/TopNav";
 import { MAHASISWA_NAV } from "../../lib/navigation";
+import { useSessionUser } from "../../lib/profile";
 import {
   ROLE_LABELS,
   clearAuth,
-  getUser,
   homePathForRole,
   isAuthenticated,
   onAuthChange,
@@ -27,6 +27,10 @@ const PAGES: Record<string, { title: string; breadcrumbs: Breadcrumb[] }> = {
   "/mahasiswa/riwayat": {
     title: "Riwayat setoran",
     breadcrumbs: [{ label: "Mahasiswa" }, { label: "Setoran" }, { label: "Riwayat setoran" }],
+  },
+  "/mahasiswa/profil": {
+    title: "Profil saya",
+    breadcrumbs: [{ label: "Mahasiswa" }, { label: "Akun" }, { label: "Profil saya" }],
   },
 };
 
@@ -49,7 +53,7 @@ const MahasiswaLayout = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
-  const stored = getUser();
+  const stored = useSessionUser();
 
   const handleLogout = () => {
     clearSetoran();
@@ -91,6 +95,7 @@ const MahasiswaLayout = () => {
         maxWidth="6xl"
         action={{ label: "Setor sampah", href: "/mahasiswa/setor", icon: PackagePlus }}
         notifications={NOTIFICATIONS}
+        profileLinks={[{ label: "Profil saya", href: "/mahasiswa/profil", icon: User }]}
         onLogout={handleLogout}
       />
 

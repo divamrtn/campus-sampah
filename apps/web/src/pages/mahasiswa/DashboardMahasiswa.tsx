@@ -11,7 +11,7 @@ import {
   StatCard,
   Toolbar,
   heroButton,
-} from "../../components/ui";
+} from "../../components/Ui";
 import { KATEGORI_LIST, formatBerat, formatTanggal } from "../../lib/sampahData";
 import { getSetoran, totalPoin } from "../../lib/setoranData";
 import { getUser } from "../../lib/session";

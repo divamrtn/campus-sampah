@@ -222,7 +222,7 @@ export default function Topbar({
   return (
     <>
       {/* ------------------------------ Bar navigasi ------------------------------ */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-emerald-950 text-emerald-50 shadow-sm">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-emerald-950/85 text-emerald-50 shadow-sm backdrop-blur">
         <div className={`mx-auto flex h-16 w-full items-stretch gap-4 px-4 sm:px-6 lg:px-8 ${maxWidth}`}>
           {/* Merek */}
           <Link
@@ -570,33 +570,35 @@ export default function Topbar({
       </header>
 
       {/* ------------------------- Judul halaman dan aksi ------------------------- */}
-      <div className="border-b border-stone-200 bg-white">
+      <div className="border-b border-white/10">
         <div
           className={`mx-auto flex w-full flex-wrap items-end justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8 ${maxWidth}`}
         >
           <div className="min-w-0">
             <nav aria-label="Breadcrumb">
-              <ol className="flex flex-wrap items-center gap-1 text-xs text-stone-500">
+              <ol className="flex flex-wrap items-center gap-1 text-xs text-emerald-200/70">
                 {breadcrumbs.map((b, i) => {
                   const last = i === breadcrumbs.length - 1;
                   return (
                     <li key={`${b.label}-${i}`} className="flex items-center gap-1">
                       {b.href && !last ? (
-                        <Link to={b.href} className="hover:text-emerald-800 hover:underline">
+                        <Link to={b.href} className="hover:text-white hover:underline">
                           {b.label}
                         </Link>
                       ) : (
-                        <span aria-current={last ? "page" : undefined}>{b.label}</span>
+                        <span aria-current={last ? "page" : undefined} className={last ? "text-emerald-100" : ""}>
+                          {b.label}
+                        </span>
                       )}
                       {!last && (
-                        <ChevronRight className="h-3 w-3 text-stone-400" aria-hidden="true" />
+                        <ChevronRight className="h-3 w-3 text-emerald-200/40" aria-hidden="true" />
                       )}
                     </li>
                   );
                 })}
               </ol>
             </nav>
-            <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight text-stone-900">
+            <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight text-white">
               {title}
             </h1>
           </div>
@@ -613,7 +615,7 @@ export default function Topbar({
                   className="relative flex-1 sm:flex-none"
                 >
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-200/50"
                     aria-hidden="true"
                   />
                   <input
@@ -623,9 +625,9 @@ export default function Topbar({
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={searchPlaceholder}
                     aria-label="Cari"
-                    className="h-10 w-full rounded-lg border border-stone-200 bg-stone-50 pl-9 pr-14 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 sm:w-72"
+                    className="h-10 w-full rounded-lg border border-white/15 bg-white/10 pl-9 pr-14 text-sm text-white placeholder:text-emerald-200/50 focus:border-lime-300 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-lime-300/30 sm:w-72"
                   />
-                  <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-stone-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium text-stone-400 sm:block">
+                  <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-sans text-[10px] font-medium text-emerald-200/70 sm:block">
                     Ctrl K
                   </kbd>
                 </form>
@@ -634,7 +636,7 @@ export default function Topbar({
               {action && ActionIcon && (
                 <Link
                   to={action.to}
-                  className={`flex h-10 shrink-0 items-center gap-2 rounded-lg bg-emerald-900 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-800 ${ringLight}`}
+                  className={`flex h-10 shrink-0 items-center gap-2 rounded-lg bg-lime-300 px-4 text-sm font-semibold text-emerald-950 shadow-sm transition-colors hover:bg-white ${ringDark}`}
                 >
                   <ActionIcon className="h-4 w-4" aria-hidden="true" />
                   {action.label}

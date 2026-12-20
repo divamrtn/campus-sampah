@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { Lock, Repeat2, Recycle, TrendingDown, User } from "lucide-react";
 import AuthLayout, { type AuthPoint } from "../../components/auth/AuthLayout";
 import {
@@ -101,15 +101,7 @@ export default function Login() {
         <SubmitButton loading={loading}>Masuk</SubmitButton>
       </form>
 
-      <p className="mt-5 text-center text-sm text-stone-600">
-        Belum punya akun?{" "}
-        <Link
-          to="/register"
-          className="font-semibold text-emerald-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-        >
-          Daftar sekarang
-        </Link>
-      </p>
+      
     </AuthLayout>
   );
 }
